@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Sederhana</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    .input-field {
+      transition: all 0.3s ease;
+    }
+    .input-field:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    .sidebar-item {
+      transition: all 0.2s ease;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background: rgba(102, 126, 234, 0.1);
+      border-left: 3px solid #667eea;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast {
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-gray-50">
+  <div id="app" class="h-full overflow-auto"><!-- Toast Container -->
+   <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div><!-- HALAMAN DEPAN -->
+   <div id="page-home" class="page active min-h-full">
+    <div class="gradient-bg min-h-full"><!-- Navbar -->
+     <nav class="flex justify-between items-center px-6 py-4">
+      <div class="flex items-center gap-2">
+       <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center"><span class="text-2xl">🛒</span>
+       </div><span id="nav-title" class="text-white font-bold text-xl">POS Sederhana</span>
+      </div>
+      <div class="flex gap-3"><button onclick="showPage('login')" class="px-5 py-2 text-white border border-white/30 rounded-full hover:bg-white/10 transition">Masuk</button> <button onclick="showPage('register')" class="px-5 py-2 bg-white text-purple-600 rounded-full font-medium hover:bg-gray-100 transition">Daftar</button>
+      </div>
+     </nav><!-- Hero Section -->
+     <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+      <div class="text-6xl mb-6">
+       💼
+      </div>
+      <h1 id="welcome-title" class="text-4xl md:text-5xl font-bold text-white mb-4">Selamat Datang di POS Sederhana</h1>
+      <p class="text-white/80 text-lg max-w-xl mb-8">Kelola bisnis Anda dengan mudah menggunakan sistem Point of Sale modern dan intuitif</p>
+      <div class="flex gap-4"><button onclick="showPage('register')" class="px-8 py-3 bg-white text-purple-600 rounded-full font-semibold hover:bg-gray-100 transition shadow-lg">Mulai Sekarang</button> <button onclick="showPage('login')" class="px-8 py-3 border-2 border-white text-white rounded-full font-semibold hover:bg-white/10 transition">Masuk</button>
+      </div>
+     </div><!-- Features -->
+     <div class="grid md:grid-cols-3 gap-6 px-6 pb-20 max-w-5xl mx-auto">
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+       <div class="text-4xl mb-4">
+        📦
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Kelola Produk</h3>
+       <p class="text-white/70 text-sm">Tambah, edit, dan hapus produk dengan mudah</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+       <div class="text-4xl mb-4">
+        👤
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Profil Pengguna</h3>
+       <p class="text-white/70 text-sm">Kelola informasi akun Anda dengan aman</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
+       <div class="text-4xl mb-4">
+        📊
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Dashboard Intuitif</h3>
+       <p class="text-white/70 text-sm">Pantau aktivitas bisnis dengan tampilan modern</p>
+      </div>
+     </div><!-- Footer -->
+     <div class="text-center py-6 text-white/60 text-sm border-t border-white/10">
+      <p>Dibuat oleh <strong class="text-white">Rifki Aditya</strong> - XII TJKT 2</p>
+      <p>SMK Persada Husuda Indonesia</p>
+     </div>
+    </div>
+   </div><!-- HALAMAN LOGIN -->
+   <div id="page-login" class="page min-h-full gradient-bg flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl card-shadow p-8 w-full max-w-md fade-in">
+     <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4"><span class="text-3xl">🔐</span>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800">Masuk ke Akun</h2>
+      <p class="text-gray-500 text-sm mt-1">Silakan masuk untuk melanjutkan</p>
+     </div>
+     <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="space-y-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Username</label> <input type="text" id="login-username" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan username">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Password</label> <input type="password" id="login-password" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan password">
+       </div>
+      </div><button type="submit" id="login-btn" class="btn-primary w-full mt-6 py-3 text-white rounded-xl font-semibold">Masuk</button>
+     </form>
+     <p class="text-center mt-6 text-gray-500 text-sm">Belum punya akun? <button onclick="showPage('register')" class="text-purple-600 font-medium hover:underline">Daftar sekarang</button></p><button onclick="showPage('home')" class="w-full mt-4 py-2 text-gray-500 hover:text-gray-700 text-sm">← Kembali ke Beranda</button>
+    </div>
+   </div><!-- HALAMAN REGISTER -->
+   <div id="page-register" class="page min-h-full gradient-bg flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl card-shadow p-8 w-full max-w-md fade-in">
+     <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4"><span class="text-3xl">📝</span>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800">Daftar Akun Baru</h2>
+      <p class="text-gray-500 text-sm mt-1">Buat akun untuk mulai menggunakan POS</p>
+     </div>
+     <form id="register-form" onsubmit="handleRegister(event)">
+      <div class="space-y-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label> <input type="text" id="reg-fullname" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan nama lengkap">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Username</label> <input type="text" id="reg-username" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan username">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Email</label> <input type="email" id="reg-email" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan email">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Password</label> <input type="password" id="reg-password" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan password">
+       </div>
+      </div><button type="submit" id="register-btn" class="btn-primary w-full mt-6 py-3 text-white rounded-xl font-semibold">Daftar</button>
+     </form>
+     <p class="text-center mt-6 text-gray-500 text-sm">Sudah punya akun? <button onclick="showPage('login')" class="text-purple-600 font-medium hover:underline">Masuk</button></p><button onclick="showPage('home')" class="w-full mt-4 py-2 text-gray-500 hover:text-gray-700 text-sm">← Kembali ke Beranda</button>
+    </div>
+   </div><!-- DASHBOARD -->
+   <div id="page-dashboard" class="page min-h-full bg-gray-50">
+    <div class="flex h-full"><!-- Sidebar -->
+     <div class="w-64 bg-white shadow-lg flex flex-col">
+      <div class="p-6 border-b">
+       <div class="flex items-center gap-3">
+        <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center"><span class="text-xl">🛒</span>
+        </div><span class="font-bold text-gray-800">POS Sederhana</span>
+       </div>
+      </div>
+      <nav class="flex-1 py-4"><button onclick="showDashboardSection('overview')" class="sidebar-item active w-full flex items-center gap-3 px-6 py-3 text-left text-gray-700" data-section="overview"> <span>📊</span> Dashboard </button> <button onclick="showDashboardSection('products')" class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-left text-gray-700" data-section="products"> <span>📦</span> Produk </button> <button onclick="showDashboardSection('profile')" class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-left text-gray-700" data-section="profile"> <span>👤</span> Profil </button>
+      </nav>
+      <div class="p-4 border-t"><button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg transition"> <span>🚪</span> Keluar </button>
+      </div>
+     </div><!-- Main Content -->
+     <div class="flex-1 overflow-auto"><!-- Header -->
+      <div class="bg-white shadow-sm px-6 py-4 flex justify-between items-center">
+       <h1 id="section-title" class="text-xl font-semibold text-gray-800">Dashboard</h1>
+       <div class="flex items-center gap-3"><span id="user-greeting" class="text-gray-600">Halo, User</span>
+        <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-medium"><span id="user-avatar">U</span>
+        </div>
+       </div>
+      </div><!-- Dashboard Content -->
+      <div class="p-6"><!-- Overview Section -->
+       <div id="section-overview" class="dashboard-section fade-in">
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+         <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+           <div>
+            <p class="text-gray-500 text-sm">Total Produk</p>
+            <p id="stat-products" class="text-3xl font-bold text-gray-800 mt-1">0</p>
+           </div>
+           <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center"><span class="text-2xl">📦</span>
+           </div>
+          </div>
+         </div>
+         <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+           <div>
+            <p class="text-gray-500 text-sm">Total Stok</p>
+            <p id="stat-stock" class="text-3xl font-bold text-gray-800 mt-1">0</p>
+           </div>
+           <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center"><span class="text-2xl">📊</span>
+           </div>
+          </div>
+         </div>
+         <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+           <div>
+            <p class="text-gray-500 text-sm">Nilai Inventori</p>
+            <p id="stat-value" class="text-3xl font-bold text-gray-800 mt-1">Rp 0</p>
+           </div>
+           <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center"><span class="text-2xl">💰</span>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm">
+         <h3 class="font-semibold text-gray-800 mb-4">Produk Terbaru</h3>
+         <div id="recent-products" class="space-y-3">
+          <p class="text-gray-500 text-center py-4">Belum ada produk</p>
+         </div>
+        </div>
+       </div><!-- Products Section -->
+       <div id="section-products" class="dashboard-section hidden fade-in">
+        <div class="flex justify-between items-center mb-6">
+         <h2 class="text-lg font-semibold text-gray-800">Daftar Produk</h2><button onclick="showProductModal()" class="btn-primary px-4 py-2 text-white rounded-lg flex items-center gap-2"> <span>+</span> Tambah Produk </button>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+         <div id="products-list" class="divide-y">
+          <p class="text-gray-500 text-center py-8">Belum ada produk</p>
+         </div>
+        </div>
+       </div><!-- Profile Section -->
+       <div id="section-profile" class="dashboard-section hidden fade-in">
+        <div class="max-w-2xl">
+         <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center gap-4 mb-6 pb-6 border-b">
+           <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center text-white text-3xl font-bold"><span id="profile-avatar">U</span>
+           </div>
+           <div>
+            <h3 id="profile-name" class="text-xl font-semibold text-gray-800">Nama User</h3>
+            <p id="profile-username" class="text-gray-500">@username</p>
+           </div>
+          </div>
+          <form id="profile-form" onsubmit="handleUpdateProfile(event)">
+           <div class="space-y-4">
+            <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label> <input type="text" id="edit-fullname" class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none">
+            </div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1">Email</label> <input type="email" id="edit-email" class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none">
+            </div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1">Nomor Telepon</label> <input type="tel" id="edit-phone" class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Contoh: 08123456789">
+            </div>
+           </div><button type="submit" id="update-profile-btn" class="btn-primary mt-6 px-6 py-3 text-white rounded-xl font-semibold">Simpan Perubahan</button>
+          </form>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Product Modal -->
+   <div id="product-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-40 hidden">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md fade-in">
+     <div class="flex justify-between items-center mb-6">
+      <h3 id="modal-title" class="text-xl font-semibold text-gray-800">Tambah Produk</h3><button onclick="hideProductModal()" class="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+     </div>
+     <form id="product-form" onsubmit="handleSaveProduct(event)"><input type="hidden" id="product-id">
+      <div class="space-y-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Produk</label> <input type="text" id="product-name" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan nama produk">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label> <select id="product-category" required class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none"> <option value="">Pilih Kategori</option> <option value="Makanan">Makanan</option> <option value="Minuman">Minuman</option> <option value="Elektronik">Elektronik</option> <option value="Pakaian">Pakaian</option> <option value="Lainnya">Lainnya</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label> <input type="number" id="product-price" required min="0" class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan harga">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Stok</label> <input type="number" id="product-stock" required min="0" class="input-field w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none" placeholder="Masukkan jumlah stok">
+       </div>
+      </div>
+      <div class="flex gap-3 mt-6"><button type="button" onclick="hideProductModal()" class="flex-1 py-3 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition">Batal</button> <button type="submit" id="save-product-btn" class="flex-1 btn-primary py-3 text-white rounded-xl font-semibold">Simpan</button>
+      </div>
+     </form>
+    </div>
+   </div><!-- Delete Confirmation Modal -->
+   <div id="delete-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-40 hidden">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm fade-in text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-3xl">🗑️</span>
+     </div>
+     <h3 class="text-xl font-semibold text-gray-800 mb-2">Hapus Produk?</h3>
+     <p class="text-gray-500 mb-6">Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak dapat dibatalkan.</p>
+     <div class="flex gap-3"><button onclick="hideDeleteModal()" class="flex-1 py-3 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition">Batal</button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-semibold hover:bg-red-600 transition">Hapus</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // State Management
+    let allData = [];
+    let currentUser = null;
+    let productToDelete = null;
+    let editingProduct = null;
+
+    const defaultConfig = {
+      app_title: 'POS Sederhana',
+      welcome_text: 'Selamat Datang di POS Sederhana',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      text_color: '#1f2937',
+      background_color: '#f9fafb',
+      surface_color: '#ffffff'
+    };
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+      toast.className = `toast ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2`;
+      const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Page Navigation
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${page}`).classList.add('active');
+    }
+
+    // Dashboard Section Navigation
+    function showDashboardSection(section) {
+      document.querySelectorAll('.dashboard-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${section}`).classList.remove('hidden');
+      
+      document.querySelectorAll('.sidebar-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.section === section) item.classList.add('active');
+      });
+
+      const titles = { overview: 'Dashboard', products: 'Kelola Produk', profile: 'Edit Profil' };
+      document.getElementById('section-title').textContent = titles[section] || 'Dashboard';
+    }
+
+    // Auth Handlers
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      const user = allData.find(d => d.type === 'user' && d.username === username && d.password === password);
+      
+      if (user) {
+        currentUser = user;
+        updateDashboard();
+        showPage('dashboard');
+        showToast('Login berhasil!');
+      } else {
+        showToast('Username atau password salah!', 'error');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById('register-btn');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      const fullname = document.getElementById('reg-fullname').value.trim();
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      // Check if username exists
+      const existingUser = allData.find(d => d.type === 'user' && d.username === username);
+      if (existingUser) {
+        showToast('Username sudah digunakan!', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Daftar';
+        return;
+      }
+
+      // Check data limit
+      if (allData.length >= 999) {
+        showToast('Batas data tercapai!', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Daftar';
+        return;
+      }
+
+      const result = await window.dataSdk.create({
+        type: 'user',
+        username: username,
+        password: password,
+        fullname: fullname,
+        email: email,
+        phone: '',
+        product_name: '',
+        product_price: 0,
+        product_stock: 0,
+        product_category: '',
+        created_at: new Date().toISOString(),
+        user_id: ''
+      });
+
+      if (result.isOk) {
+        showToast('Pendaftaran berhasil! Silakan login.');
+        document.getElementById('register-form').reset();
+        showPage('login');
+      } else {
+        showToast('Gagal mendaftar!', 'error');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Daftar';
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      showPage('home');
+      showToast('Anda telah keluar.');
+    }
+
+    // Profile Handler
+    async function handleUpdateProfile(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const btn = document.getElementById('update-profile-btn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const updatedUser = {
+        ...currentUser,
+        fullname: document.getElementById('edit-fullname').value.trim(),
+        email: document.getElementById('edit-email').value.trim(),
+        phone: document.getElementById('edit-phone').value.trim()
+      };
+
+      const result = await window.dataSdk.update(updatedUser);
+      
+      if (result.isOk) {
+        currentUser = updatedUser;
+        updateDashboard();
+        showToast('Profil berhasil diperbarui!');
+      } else {
+        showToast('Gagal memperbarui profil!', 'error');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Perubahan';
+    }
+
+    // Product Handlers
+    function showProductModal(product = null) {
+      editingProduct = product;
+      document.getElementById('modal-title').textContent = product ? 'Edit Produk' : 'Tambah Produk';
+      document.getElementById('product-id').value = product ? product.__backendId : '';
+      document.getElementById('product-name').value = product ? product.product_name : '';
+      document.getElementById('product-category').value = product ? product.product_category : '';
+      document.getElementById('product-price').value = product ? product.product_price : '';
+      document.getElementById('product-stock').value = product ? product.product_stock : '';
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+
+    function hideProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      document.getElementById('product-form').reset();
+      editingProduct = null;
+    }
+
+    async function handleSaveProduct(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const btn = document.getElementById('save-product-btn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const productData = {
+        type: 'product',
+        username: '',
+        password: '',
+        fullname: '',
+        email: '',
+        phone: '',
+        product_name: document.getElementById('product-name').value.trim(),
+        product_price: parseInt(document.getElementById('product-price').value),
+        product_stock: parseInt(document.getElementById('product-stock').value),
+        product_category: document.getElementById('product-category').value,
+        created_at: editingProduct ? editingProduct.created_at : new Date().toISOString(),
+        user_id: currentUser.__backendId
+      };
+
+      let result;
+      if (editingProduct) {
+        result = await window.dataSdk.update({ ...productData, __backendId: editingProduct.__backendId });
+      } else {
+        if (allData.length >= 999) {
+          showToast('Batas data tercapai!', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Simpan';
+          return;
+        }
+        result = await window.dataSdk.create(productData);
+      }
+
+      if (result.isOk) {
+        hideProductModal();
+        showToast(editingProduct ? 'Produk berhasil diperbarui!' : 'Produk berhasil ditambahkan!');
+      } else {
+        showToast('Gagal menyimpan produk!', 'error');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan';
+    }
+
+    function showDeleteModal(product) {
+      productToDelete = product;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function hideDeleteModal() {
+      document.getElementById('delete-modal').classList.add('hidden');
+      productToDelete = null;
+    }
+
+    async function confirmDelete() {
+      if (!productToDelete) return;
+
+      const btn = document.getElementById('confirm-delete-btn');
+      btn.disabled = true;
+      btn.textContent = 'Menghapus...';
+
+      const result = await window.dataSdk.delete(productToDelete);
+      
+      if (result.isOk) {
+        hideDeleteModal();
+        showToast('Produk berhasil dihapus!');
+      } else {
+        showToast('Gagal menghapus produk!', 'error');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Hapus';
+    }
+
+    // Update Dashboard
+    function updateDashboard() {
+      if (!currentUser) return;
+
+      // Update user info
+      const initial = currentUser.fullname ? currentUser.fullname.charAt(0).toUpperCase() : 'U';
+      document.getElementById('user-greeting').textContent = `Halo, ${currentUser.fullname || currentUser.username}`;
+      document.getElementById('user-avatar').textContent = initial;
+      document.getElementById('profile-avatar').textContent = initial;
+      document.getElementById('profile-name').textContent = currentUser.fullname || 'Nama User';
+      document.getElementById('profile-username').textContent = `@${currentUser.username}`;
+      document.getElementById('edit-fullname').value = currentUser.fullname || '';
+      document.getElementById('edit-email').value = currentUser.email || '';
+      document.getElementById('edit-phone').value = currentUser.phone || '';
+
+      // Get user's products
+      const userProducts = allData.filter(d => d.type === 'product' && d.user_id === currentUser.__backendId);
+      
+      // Update stats
+      const totalStock = userProducts.reduce((sum, p) => sum + (p.product_stock || 0), 0);
+      const totalValue = userProducts.reduce((sum, p) => sum + ((p.product_price || 0) * (p.product_stock || 0)), 0);
+      
+      document.getElementById('stat-products').textContent = userProducts.length;
+      document.getElementById('stat-stock').textContent = totalStock;
+      document.getElementById('stat-value').textContent = `Rp ${totalValue.toLocaleString('id-ID')}`;
+
+      // Update recent products
+      const recentContainer = document.getElementById('recent-products');
+      if (userProducts.length === 0) {
+        recentContainer.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada produk</p>';
+      } else {
+        const recent = userProducts.slice(-5).reverse();
+        recentContainer.innerHTML = recent.map(p => `
+          <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <span>📦</span>
+              </div>
+              <div>
+                <p class="font-medium text-gray-800">${p.product_name}</p>
+                <p class="text-sm text-gray-500">${p.product_category}</p>
+              </div>
+            </div>
+            <p class="font-semibold text-purple-600">Rp ${(p.product_price || 0).toLocaleString('id-ID')}</p>
+          </div>
+        `).join('');
+      }
+
+      // Update products list
+      const productsList = document.getElementById('products-list');
+      if (userProducts.length === 0) {
+        productsList.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada produk. Klik "Tambah Produk" untuk menambahkan.</p>';
+      } else {
+        productsList.innerHTML = userProducts.map(p => `
+          <div class="flex items-center justify-between p-4 hover:bg-gray-50 transition">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                <span class="text-2xl">📦</span>
+              </div>
+              <div>
+                <p class="font-semibold text-gray-800">${p.product_name}</p>
+                <p class="text-sm text-gray-500">${p.product_category} • Stok: ${p.product_stock}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <p class="font-bold text-purple-600">Rp ${(p.product_price || 0).toLocaleString('id-ID')}</p>
+              <div class="flex gap-2">
+                <button onclick='showProductModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition" title="Edit">✏️</button>
+                <button onclick='showDeleteModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition" title="Hapus">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Data Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        if (currentUser) {
+          // Update currentUser reference if it exists in new data
+          const updatedUser = data.find(d => d.__backendId === currentUser.__backendId);
+          if (updatedUser) {
+            currentUser = updatedUser;
+          }
+          updateDashboard();
+        }
+      }
+    };
+
+    // Element SDK Handler
+    function onConfigChange(config) {
+      const appTitle = config.app_title || defaultConfig.app_title;
+      const welcomeText = config.welcome_text || defaultConfig.welcome_text;
+      
+      document.getElementById('nav-title').textContent = appTitle;
+      document.getElementById('welcome-title').textContent = welcomeText;
+    }
+
+    // Initialize
+    async function init() {
+      // Init Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => window.elementSdk.setConfig({ primary_color: value })
+              },
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => window.elementSdk.setConfig({ background_color: value })
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => window.elementSdk.setConfig({ text_color: value })
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['app_title', config.app_title || defaultConfig.app_title],
+            ['welcome_text', config.welcome_text || defaultConfig.welcome_text]
+          ])
+        });
+      }
+
+      // Init Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d69b5ce01004c64',t:'MTc3MjU1MjExNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
